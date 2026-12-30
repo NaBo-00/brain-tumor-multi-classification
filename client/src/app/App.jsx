@@ -21,12 +21,13 @@
 // -----------------------------------------------------------------------------------------------------------------
 
 import React from 'react';
-import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import Navbar from 'components/layout/Navbar';
 import Footer from 'components/layout/Footer';
 import HomePage from 'pages/HomePage';
 import WorkspacePage from 'pages/WorkspacePage';
 import ClassesPage from 'pages/ClassesPage';
+import NotFoundPage from 'pages/NotFoundPage';
 import './App.css';
 
 function App() {
@@ -39,7 +40,7 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/workspace" element={<WorkspacePage />} />
             <Route path="/classes" element={<ClassesPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
         <Footer />

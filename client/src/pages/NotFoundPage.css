@@ -1,0 +1,143 @@
+/*
+------------------------------------------------------------------------------------------------------------------
+     _   __      ____           _____            __                          | Copyright (c) 2026
+    / | / /___ _/ __ )____     / ___/__  _______/ /____  ____ ___  _____     | NaBo Systems
+   /  |/ / __ `/ __  / __ \    \__ \/ / / / ___/ __/ _ \/ __ `__ \/ ___/     | Licensed under the MIT License
+  / /|  / /_/ / /_/ / /_/ /   ___/ / /_/ (__  ) /_/  __/ / / / / (__  )      |-----------------------------------
+ /_/ |_/\__,_/_____/\____/   /____/\__, /____/\__/\___/_/ /_/ /_/____/       | See LICENSE file in the project
+                                  /____/                                     | root for full license
+                                                                             | NaBo Systems
+ -----------------------------------------------------------------------------------------------------------------
+
+ File: client/src/pages/NotFoundPage.css
+ Author: Nareg-Niko Boyagian
+ Date: 2026-12-30
+ Description: Styling for the branded 404 fallback page with faded logo backdrop
+
+ Last Edited By: Nareg-Niko Boyagian
+ Last Edited Date: 2026-12-30
+
+ Copyright NaBo Systems
+
+ -----------------------------------------------------------------------------------------------------------------
+*/
+
+.not-found {
+  max-width: var(--container-max);
+  width: 100%;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.not-found__card {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border-subtle);
+  background: linear-gradient(
+    180deg,
+    var(--color-bg-elevated) 0%,
+    var(--color-bg-base) 100%
+  );
+  padding: 64px 32px;
+  box-shadow: var(--shadow-lg);
+}
+
+.not-found__backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.not-found__backdrop-img {
+  width: min(440px, 80vw);
+  height: min(440px, 80vw);
+  object-fit: contain;
+  opacity: 0.075;
+  filter: grayscale(40%);
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(
+    circle at center,
+    rgba(0, 0, 0, 0.9) 18%,
+    transparent 74%
+  );
+  mask-image: radial-gradient(
+    circle at center,
+    rgba(0, 0, 0, 0.9) 18%,
+    transparent 74%
+  );
+}
+
+.not-found__content {
+  position: relative;
+  z-index: 1;
+  max-width: 500px;
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.not-found__code {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: clamp(3.6rem, 9vw, 5.2rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--color-accent-hover);
+}
+
+.not-found__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--color-text-primary);
+}
+
+.not-found__subtitle {
+  margin: 0 0 8px;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.not-found__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.not-found__secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.not-found__secondary:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: var(--color-accent-hover);
+}
