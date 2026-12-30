@@ -11,7 +11,7 @@
 # File: server/Dockerfile
 # Author: Nareg-Niko Boyagian
 # Date: 2026-12-30
-# Description: Production Docker image for Hugging Face Spaces, Render, or Railway deployment
+# Description: Production Docker image downloading real Git LFS weights for Render deployment
 #
 # Last Edited By: Nareg-Niko Boyagian
 # Last Edited Date: 2026-12-30
@@ -29,6 +29,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # System libraries required by OpenCV on slim Debian images
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
     libgl1 \
     libglib2.0-0 \
     libgomp1 \
@@ -41,6 +42,20 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app.py .
 COPY bt-model*.h5 .
+
+# Replace Git LFS pointers with real weights from GitHub LFS media CDN
+# Keep bt-model1.h5 (51 MB) and bt-model3.h5 (62 MB); skip bt-model2.h5 (486 MB) for 512 MB RAM plans
+ARG LFS_BASE_URL=https://media.githubusercontent.com/media/NaBo-00/brain-tumor-multi-classification/master/server
+RUN set -e; \
+    for model in bt-model1.h5 bt-model3.h5; do \
+      size=$(wc -c < "/app/$model" 2>/dev/null || echo 0); \
+      if [ "$size" -lt 1024 ]; then \
+        echo "Downloading $model from GitHub LFS..."; \
+        curl -fSL "$LFS_BASE_URL/$model" -o "/app/$model"; \
+      fi; \
+      ls -lh "/app/$model"; \
+    done; \
+    rm -f /app/bt-model2.h5
 
 EXPOSE 7860
 

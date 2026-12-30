@@ -108,12 +108,28 @@ def load_classification_model(model_name=DEFAULT_MODEL_NAME):
 def not_found(error):
     if request.path.startswith('/api/'):
         return jsonify(error='Not found'), 404
-    return app.send_static_file('index.html')
+    index_file = CLIENT_BUILD_DIR / 'index.html'
+    if index_file.exists():
+        return app.send_static_file('index.html')
+    return jsonify(
+        service='BT Classifier API',
+        error='Not found',
+        health='/api/health',
+        classify='/api/classify',
+    ), 404
 
 
 @app.route('/')
 def index():
-    return app.send_static_file('index.html')
+    index_file = CLIENT_BUILD_DIR / 'index.html'
+    if index_file.exists():
+        return app.send_static_file('index.html')
+    return jsonify(
+        service='BT Classifier API',
+        status='running',
+        health='/api/health',
+        classify='/api/classify',
+    ), 200
 
 
 @app.route('/api/health', methods=['GET'])
