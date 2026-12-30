@@ -20,7 +20,7 @@
 //
 // -----------------------------------------------------------------------------------------------------------------
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { checkBackendHealth, classifyScans } from '../api/classifyApi';
 import {
   createScanId,
@@ -86,6 +86,10 @@ function loadSessionFromStorage() {
   }
 }
 
+const MAX_WAKEUP_SECONDS = 90;
+const WAKEUP_RETRY_MS = 5000;
+const WAKEUP_THRESHOLD_MS = 3000;
+
 export function useClassification() {
   const initialSession = useMemo(() => loadSessionFromStorage(), []);
 
@@ -101,8 +105,27 @@ export function useClassification() {
   const [backendStatus, setBackendStatus] = useState({
     checked: false,
     online: false,
+    state: 'checking', // checking | waking | online | offline
+    elapsedSeconds: 0,
     model: null,
   });
+
+  const wakeAbortRef = useRef(null);
+  const wakeTimersRef = useRef({ retry: null, tick: null, threshold: null });
+
+  const clearWakeTimers = useCallback(() => {
+    if (wakeAbortRef.current) {
+      wakeAbortRef.current.abort();
+      wakeAbortRef.current = null;
+    }
+    const timers = wakeTimersRef.current;
+    if (timers.retry) clearTimeout(timers.retry);
+    if (timers.tick) clearInterval(timers.tick);
+    if (timers.threshold) clearTimeout(timers.threshold);
+    timers.retry = null;
+    timers.tick = null;
+    timers.threshold = null;
+  }, []);
 
   // Persist current tab session to sessionStorage (survives reload, cleared on tab close)
   useEffect(() => {
@@ -130,28 +153,92 @@ export function useClassification() {
     }
   }, [scans, selectedId, selectedModel]);
 
-  // Check backend reachability once on mount
-  const refreshBackendStatus = useCallback(async () => {
-    const controller = new AbortController();
-    const health = await checkBackendHealth(controller.signal);
-    if (health.availableModels?.length > 0) {
-      setAvailableModels(health.availableModels);
-      setSelectedModel((current) =>
-        health.availableModels.includes(current)
-          ? current
-          : health.model || health.availableModels[0]
+  // Check backend reachability with cold-start wake-up polling (up to 90s)
+  const refreshBackendStatus = useCallback(() => {
+    clearWakeTimers();
+    const startedAt = Date.now();
+
+    setBackendStatus((prev) => ({
+      ...prev,
+      checked: false,
+      online: false,
+      state: 'checking',
+      elapsedSeconds: 0,
+    }));
+
+    wakeTimersRef.current.tick = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+      setBackendStatus((prev) =>
+        prev.online || prev.state === 'offline'
+          ? prev
+          : { ...prev, elapsedSeconds: elapsed }
       );
-    }
-    setBackendStatus({
-      checked: true,
-      online: health.online,
-      model: health.model || null,
-    });
-  }, []);
+    }, 1000);
+
+    wakeTimersRef.current.threshold = setTimeout(() => {
+      setBackendStatus((prev) =>
+        prev.online || prev.state === 'offline'
+          ? prev
+          : { ...prev, state: 'waking' }
+      );
+    }, WAKEUP_THRESHOLD_MS);
+
+    const attempt = async () => {
+      const controller = new AbortController();
+      wakeAbortRef.current = controller;
+
+      const health = await checkBackendHealth(controller.signal);
+      if (controller.signal.aborted) return;
+
+      if (health.online) {
+        clearWakeTimers();
+        if (health.availableModels?.length > 0) {
+          setAvailableModels(health.availableModels);
+          setSelectedModel((current) =>
+            health.availableModels.includes(current)
+              ? current
+              : health.model || health.availableModels[0]
+          );
+        }
+        setBackendStatus({
+          checked: true,
+          online: true,
+          state: 'online',
+          elapsedSeconds: 0,
+          model: health.model || null,
+        });
+        return;
+      }
+
+      const elapsedSec = Math.floor((Date.now() - startedAt) / 1000);
+      if (elapsedSec >= MAX_WAKEUP_SECONDS) {
+        clearWakeTimers();
+        setBackendStatus((prev) => ({
+          ...prev,
+          checked: true,
+          online: false,
+          state: 'offline',
+        }));
+        return;
+      }
+
+      setBackendStatus((prev) => ({
+        ...prev,
+        checked: false,
+        online: false,
+        state: 'waking',
+        elapsedSeconds: elapsedSec,
+      }));
+      wakeTimersRef.current.retry = setTimeout(attempt, WAKEUP_RETRY_MS);
+    };
+
+    attempt();
+  }, [clearWakeTimers]);
 
   useEffect(() => {
     refreshBackendStatus();
-  }, [refreshBackendStatus]);
+    return () => clearWakeTimers();
+  }, [refreshBackendStatus, clearWakeTimers]);
 
   const currentBytes = useMemo(
     () => scans.reduce((total, scan) => total + (scan.size || 0), 0),
@@ -283,6 +370,8 @@ export function useClassification() {
         ...prev,
         checked: true,
         online: true,
+        state: 'online',
+        elapsedSeconds: 0,
         model: selectedModel,
       }));
     } catch (err) {
@@ -292,7 +381,12 @@ export function useClassification() {
           : 'Unable to reach the classification backend.'
       );
       setScans((prev) => prev.map((scan) => ({ ...scan, status: 'error' })));
-      setBackendStatus((prev) => ({ ...prev, checked: true, online: false }));
+      setBackendStatus((prev) => ({
+        ...prev,
+        checked: true,
+        online: false,
+        state: 'offline',
+      }));
     } finally {
       setIsClassifying(false);
     }

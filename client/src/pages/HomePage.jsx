@@ -20,14 +20,22 @@
 //
 // -----------------------------------------------------------------------------------------------------------------
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FiArrowRight, FiCheckCircle, FiLayers, FiShield } from 'react-icons/fi';
 import Badge from 'components/common/Badge';
+import { checkBackendHealth } from 'features/classification/api/classifyApi';
 import { TUMOR_CLASSES } from 'features/classification/constants/tumorClasses';
 import './HomePage.css';
 
 function HomePage() {
+  // Silently pre-warm the free-tier backend while the user reads the overview
+  useEffect(() => {
+    const controller = new AbortController();
+    checkBackendHealth(controller.signal).catch(() => {});
+    return () => controller.abort();
+  }, []);
+
   return (
     <div className="home">
       <section className="hero-frame" aria-labelledby="hero-heading">

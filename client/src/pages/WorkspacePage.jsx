@@ -21,7 +21,7 @@
 // -----------------------------------------------------------------------------------------------------------------
 
 import React, { useEffect } from 'react';
-import { FiAlertCircle, FiRefreshCw, FiX } from 'react-icons/fi';
+import { FiAlertCircle, FiClock, FiRefreshCw, FiX } from 'react-icons/fi';
 import Badge from 'components/common/Badge';
 import ScanQueuePanel from 'components/workspace/ScanQueuePanel';
 import ResultViewer from 'components/workspace/ResultViewer';
@@ -97,19 +97,21 @@ function WorkspacePage() {
           <div className="workspace-status">
             <Badge
               tone={
-                !backendStatus.checked
-                  ? 'neutral'
-                  : backendStatus.online
+                backendStatus.state === 'online'
                   ? 'success'
+                  : backendStatus.state === 'waking'
+                  ? 'accent'
+                  : backendStatus.state === 'checking'
+                  ? 'neutral'
                   : 'warning'
               }
-              dot
+              dot={backendStatus.state !== 'checking'}
             >
-              {!backendStatus.checked
-                ? 'Checking API...'
-                : backendStatus.online
-                ? 'API Online'
-                : 'API Offline'}
+              {backendStatus.state === 'checking' && 'Checking API...'}
+              {backendStatus.state === 'waking' &&
+                `Waking up API (${backendStatus.elapsedSeconds}s)...`}
+              {backendStatus.state === 'online' && 'API Online'}
+              {backendStatus.state === 'offline' && 'API Offline'}
             </Badge>
             <button
               type="button"
@@ -122,6 +124,17 @@ function WorkspacePage() {
             </button>
           </div>
         </header>
+
+        {backendStatus.state === 'waking' && (
+          <div className="alert alert--info" role="status">
+            <FiClock aria-hidden="true" />
+            <span>
+              The free inference server sleeps after inactivity and is waking up
+              automatically (usually 30–60 s). You can already upload your MRI
+              scans while it starts.
+            </span>
+          </div>
+        )}
 
         {(errors.length > 0 || apiError || storageNotice) && (
           <div className="workspace-alerts" role="alert">
