@@ -1,94 +1,230 @@
-# Imports
-import time
-from flask import Flask, request, jsonify
-from flask_cors import CORS
+#------------------------------------------------------------------------------------------------------------------
+#     _   __      ____           _____            __                          | Copyright (c) 2026
+#    / | / /___ _/ __ )____     / ___/__  _______/ /____  ____ ___  _____     | NaBo Systems
+#   /  |/ / __ `/ __  / __ \    \__ \/ / / / ___/ __/ _ \/ __ `__ \/ ___/     | Licensed under the MIT License
+#  / /|  / /_/ / /_/ / /_/ /   ___/ / /_/ (__  ) /_/  __/ / / / / (__  )      |-----------------------------------
+# /_/ |_/\__,_/_____/\____/   /____/\__, /____/\__/\___/_/ /_/ /_/____/       | See LICENSE file in the project
+#                                  /____/                                     | root for full license
+#                                                                             | NaBo Systems
+# -----------------------------------------------------------------------------------------------------------------
+#
+# File: server/app.py
+# Author: Nareg-Niko Boyagian
+# Date: 2026-12-30
+# Description: Pure input-to-output Flask API for MRI tumor classification and contour highlighting
+#
+# Last Edited By: Nareg-Niko Boyagian
+# Last Edited Date: 2026-12-30
+#
+# Copyright NaBo Systems
+#
+# -----------------------------------------------------------------------------------------------------------------
 
-import numpy as np
+import base64
+import os
+from pathlib import Path
+
 import cv2
 import keras
-import base64
+import numpy as np
+from flask import Flask, jsonify, request
+from flask_cors import CORS
 
-# Initialize Flask app
-app = Flask(__name__, static_url_path='', static_folder='../client/build', template_folder='../client/build')
-# Enable CORS for all routes
-CORS(app)  
+BASE_DIR = Path(__file__).resolve().parent
+CLIENT_BUILD_DIR = BASE_DIR.parent / 'client' / 'build'
 
-# Load the model during initialization
-# Chose one model: ./bt-model1.h5, ./bt-model2.h5, or ./bt-model3.h5
-model = keras.models.load_model("./bt-model1.h5")
+AVAILABLE_MODELS = ['bt-model1.h5', 'bt-model2.h5', 'bt-model3.h5']
+DEFAULT_MODEL_NAME = os.environ.get('BT_MODEL_FILE', 'bt-model1.h5')
+if DEFAULT_MODEL_NAME not in AVAILABLE_MODELS:
+    DEFAULT_MODEL_NAME = AVAILABLE_MODELS[0]
 
-# Error handler for 404
+CLASSES = [
+    'Glioma Tumor',
+    'Meningioma Tumor',
+    'No Tumor',
+    'Pituitary Tumor',
+]
+
+app = Flask(
+    __name__,
+    static_url_path='',
+    static_folder=str(CLIENT_BUILD_DIR),
+    template_folder=str(CLIENT_BUILD_DIR),
+)
+CORS(app)
+
+_MODEL_CACHE = {}
+
+
+def get_available_models():
+    """Return whitelisted model files that are actually present and not LFS pointers."""
+    ready = []
+    for name in AVAILABLE_MODELS:
+        candidate = BASE_DIR / name
+        if candidate.exists() and candidate.stat().st_size >= 1024:
+            ready.append(name)
+    return ready
+
+
+class CompatDepthwiseConv2D(keras.layers.DepthwiseConv2D):
+    """Strip legacy Keras 2 'groups' argument when loading older .h5 models in Keras 3."""
+
+    def __init__(self, *args, groups=None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+
+def load_classification_model(model_name=DEFAULT_MODEL_NAME):
+    """Load and cache the requested Keras model by whitelisted filename."""
+    selected = model_name or DEFAULT_MODEL_NAME
+    if selected not in AVAILABLE_MODELS:
+        raise ValueError(
+            f'Unsupported model "{selected}". Choose one of: {", ".join(AVAILABLE_MODELS)}.'
+        )
+
+    if selected in _MODEL_CACHE:
+        return _MODEL_CACHE[selected], selected
+
+    model_path = BASE_DIR / selected
+    if not model_path.exists():
+        raise FileNotFoundError(f'Model file not found at {model_path}.')
+
+    # Guard against unpulled Git LFS pointer files
+    if model_path.stat().st_size < 1024:
+        raise RuntimeError(
+            f'{model_path.name} appears to be a Git LFS pointer. '
+            'Run "git lfs pull" before starting the backend.'
+        )
+
+    loaded = keras.models.load_model(
+        str(model_path),
+        compile=False,
+        custom_objects={'DepthwiseConv2D': CompatDepthwiseConv2D},
+    )
+    _MODEL_CACHE[selected] = loaded
+    return loaded, selected
+
+
 @app.errorhandler(404)
-def not_found(e):
-    # Check if the request is for the API
+def not_found(error):
     if request.path.startswith('/api/'):
         return jsonify(error='Not found'), 404
-    # Otherwise, serve the static file
     return app.send_static_file('index.html')
 
 
-# Route for serving index.html for root endpoint
 @app.route('/')
 def index():
     return app.send_static_file('index.html')
 
-# Function to highlight tumor in the image
+
+@app.route('/api/health', methods=['GET'])
+def health_check():
+    requested_model = request.args.get('model', DEFAULT_MODEL_NAME)
+    available = get_available_models()
+    model_ready = False
+    model_error = None
+    active_name = requested_model
+
+    try:
+        _, active_name = load_classification_model(requested_model)
+        model_ready = True
+    except Exception as exc:
+        model_error = str(exc)
+
+    return jsonify(
+        status='ok' if model_ready else 'degraded',
+        model=active_name,
+        available_models=available,
+        model_ready=model_ready,
+        error=model_error,
+        classes=CLASSES,
+    ), (200 if model_ready else 503)
+
+
 def highlight_tumor(image):
-    def auto_canny(image, sigma=0.33):
-        v = np.median(image)
-        lower = int(max(0, (1.0 - sigma) * v))
-        upper = int(min(255, (1.0 + sigma) * v))
-        edged = cv2.Canny(image, lower, upper)
-        return edged
+    """Detect and draw contour borders around candidate high-intensity regions."""
+    def auto_canny(gray_img, sigma=0.33):
+        median = np.median(gray_img)
+        lower = int(max(0, (1.0 - sigma) * median))
+        upper = int(min(255, (1.0 + sigma) * median))
+        return cv2.Canny(gray_img, lower, upper)
 
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-    _, thresh = cv2.threshold(gray, 120, 255, cv2.THRESH_BINARY)  # Adjust threshold parameters
-    
-    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))  # Adjust kernel size
-    closed = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, kernel)
-    closed = cv2.erode(closed, None, iterations=6)  # Adjust erosion iterations
-    closed = cv2.dilate(closed, None, iterations=6)  # Adjust dilation iterations
-    canny = auto_canny(closed)
-    
-    cnts, _ = cv2.findContours(canny.copy(), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    print("Number of contours found:", len(cnts))  # Check number of contours found
-    image_with_contours = image.copy()
-    cv2.drawContours(image_with_contours, cnts, -1, (0, 0, 255), 2)
+    _, thresh = cv2.threshold(gray, 120, 255, cv2.THRESH_BINARY)
 
+    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
+    closed = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, kernel)
+    closed = cv2.erode(closed, None, iterations=6)
+    closed = cv2.dilate(closed, None, iterations=6)
+    edges = auto_canny(closed)
+
+    contours, _ = cv2.findContours(
+        edges.copy(), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
+    )
+    image_with_contours = image.copy()
+    cv2.drawContours(image_with_contours, contours, -1, (0, 0, 255), 2)
     return image_with_contours
 
 
-# Route for handling image classification
 @app.route('/api/classify', methods=['POST'])
 def classify_image():
+    uploaded_files = request.files.getlist('image')
+    if not uploaded_files:
+        return jsonify(error='No MRI images provided in request.'), 400
+
+    requested_model = request.form.get('model') or request.args.get('model') or DEFAULT_MODEL_NAME
+
+    try:
+        active_model, active_model_name = load_classification_model(requested_model)
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    except Exception as exc:
+        return jsonify(error=str(exc)), 503
+
     classification_results = []
     try:
-        for image_file in request.files.getlist('image'):
+        for image_file in uploaded_files:
             img_name = image_file.filename
-            img = cv2.imdecode(np.frombuffer(image_file.read(), np.uint8), cv2.IMREAD_COLOR)
-            img = cv2.resize(img, (150, 150))
-        
-            # Highlight tumor area
-            img_with_tumor_highlighted = highlight_tumor(img)
-            
-            # Classify image
-            img_array = np.array(img)
-            img_array = img_array.reshape(1, 150, 150, 3)
-            predictions = model.predict(img_array)
-            classification_index = np.argmax(predictions)
-            classes = ["Glioma Tumor", "Meningioma Tumor", "No Tumor", "Pituitary Tumor"]
-            classification_result = classes[classification_index]
-            
-            # Convert highlighted image to base64 for sending to frontend
-            _, img_encoded = cv2.imencode('.png', img_with_tumor_highlighted)
+            raw_bytes = image_file.read()
+            img_buffer = np.frombuffer(raw_bytes, np.uint8)
+            img = cv2.imdecode(img_buffer, cv2.IMREAD_COLOR)
+
+            if img is None:
+                return jsonify(
+                    error=f'Failed to decode image "{img_name}". Upload a valid PNG or JPG.'
+                ), 400
+
+            resized = cv2.resize(img, (150, 150))
+            highlighted = highlight_tumor(resized)
+
+            input_tensor = np.expand_dims(np.array(resized), axis=0)
+            predictions = active_model.predict(input_tensor, verbose=0)[0]
+            classification_index = int(np.argmax(predictions))
+            classification_result = CLASSES[classification_index]
+
+            probabilities = {
+                label: round(float(score), 4)
+                for label, score in zip(CLASSES, predictions)
+            }
+            confidence = round(float(predictions[classification_index]), 4)
+
+            _, img_encoded = cv2.imencode('.png', highlighted)
             img_base64 = base64.b64encode(img_encoded).decode('utf-8')
 
-            classification_results.append({'imageName': img_name, 'result': classification_result, 'highlighted_image': img_base64})
-    except Exception as e:
-        return jsonify(error=str(e)), 500  # Return error response with status code 500
+            classification_results.append({
+                'imageName': img_name,
+                'result': classification_result,
+                'confidence': confidence,
+                'probabilities': probabilities,
+                'highlighted_image': img_base64,
+                'model': active_model_name,
+            })
+    except Exception as exc:
+        return jsonify(error=str(exc)), 500
 
     return jsonify(classification_results)
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    port = int(os.environ.get('PORT', 5000))
+    debug = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
+    app.run(host='0.0.0.0', port=port, debug=debug)

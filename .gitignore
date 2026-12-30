@@ -7,5 +7,8 @@ client/node_modules/
 # Build
 client/build/
 
-# venv
+# Python environments and cache
 server/venv/
+server/.venv/
+__pycache__/
+*.py[cod]

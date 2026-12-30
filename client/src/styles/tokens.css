@@ -1,0 +1,84 @@
+/*
+------------------------------------------------------------------------------------------------------------------
+     _   __      ____           _____            __                          | Copyright (c) 2026
+    / | / /___ _/ __ )____     / ___/__  _______/ /____  ____ ___  _____     | NaBo Systems
+   /  |/ / __ `/ __  / __ \    \__ \/ / / / ___/ __/ _ \/ __ `__ \/ ___/     | Licensed under the MIT License
+  / /|  / /_/ / /_/ / /_/ /   ___/ / /_/ (__  ) /_/  __/ / / / / (__  )      |-----------------------------------
+ /_/ |_/\__,_/_____/\____/   /____/\__, /____/\__/\___/_/ /_/ /_/____/       | See LICENSE file in the project
+                                  /____/                                     | root for full license
+                                                                             | NaBo Systems
+ -----------------------------------------------------------------------------------------------------------------
+
+ File: client/src/styles/tokens.css
+ Author: Nareg-Niko Boyagian
+ Date: 2026-12-30
+ Description: Design tokens preserving the original dark slate and steel teal palette
+
+ Last Edited By: Nareg-Niko Boyagian
+ Last Edited Date: 2026-12-30
+
+ Copyright NaBo Systems
+
+ -----------------------------------------------------------------------------------------------------------------
+*/
+
+:root {
+  /* Core palette (preserved from original app) */
+  --color-bg-base: #282c34;
+  --color-bg-deep: #21252c;
+  --color-bg-elevated: #2f3540;
+  --color-bg-surface: #343b47;
+  --color-bg-surface-hover: #3d4554;
+
+  --color-accent: #598392;
+  --color-accent-hover: #6c99a9;
+  --color-accent-active: #4c7280;
+  --color-accent-soft: rgba(89, 131, 146, 0.16);
+  --color-accent-border: rgba(89, 131, 146, 0.42);
+
+  /* Semantic colors */
+  --color-success: #5cb874;
+  --color-success-soft: rgba(92, 184, 116, 0.16);
+  --color-success-border: rgba(92, 184, 116, 0.4);
+  --color-warning: #e5c07b;
+  --color-warning-soft: rgba(229, 192, 123, 0.14);
+  --color-warning-border: rgba(229, 192, 123, 0.36);
+  --color-danger: #e06c75;
+  --color-danger-soft: rgba(224, 108, 117, 0.14);
+  --color-danger-border: rgba(224, 108, 117, 0.36);
+
+  /* Text hierarchy */
+  --color-text-primary: #f3f5f8;
+  --color-text-secondary: #c0c8d2;
+  --color-text-muted: #8f99a8;
+
+  /* Borders */
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
+  --color-border-default: rgba(255, 255, 255, 0.13);
+  --color-border-strong: rgba(255, 255, 255, 0.22);
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', 'Roboto',
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.18);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.38);
+
+  /* Layout */
+  --navbar-height: 64px;
+  --container-max: 1200px;
+
+  /* Motion */
+  --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-base: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}

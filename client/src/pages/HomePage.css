@@ -1,0 +1,359 @@
+/*
+------------------------------------------------------------------------------------------------------------------
+     _   __      ____           _____            __                          | Copyright (c) 2026
+    / | / /___ _/ __ )____     / ___/__  _______/ /____  ____ ___  _____     | NaBo Systems
+   /  |/ / __ `/ __  / __ \    \__ \/ / / / ___/ __/ _ \/ __ `__ \/ ___/     | Licensed under the MIT License
+  / /|  / /_/ / /_/ / /_/ /   ___/ / /_/ (__  ) /_/  __/ / / / / (__  )      |-----------------------------------
+ /_/ |_/\__,_/_____/\____/   /____/\__, /____/\__/\___/_/ /_/ /_/____/       | See LICENSE file in the project
+                                  /____/                                     | root for full license
+                                                                             | NaBo Systems
+ -----------------------------------------------------------------------------------------------------------------
+
+ File: client/src/pages/HomePage.css
+ Author: Nareg-Niko Boyagian
+ Date: 2026-12-30
+ Description: Evernote-inspired hero frame, faded logo backdrop, and floating cards
+
+ Last Edited By: Nareg-Niko Boyagian
+ Last Edited Date: 2026-12-30
+
+ Copyright NaBo Systems
+
+ -----------------------------------------------------------------------------------------------------------------
+*/
+
+.home {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.hero-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border-subtle);
+  background: linear-gradient(
+    180deg,
+    var(--color-bg-elevated) 0%,
+    var(--color-bg-base) 100%
+  );
+  padding: 72px 32px 0;
+  box-shadow: var(--shadow-lg);
+}
+
+/* Faded logo backdrop anchored behind hero headline */
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-backdrop__img {
+  width: min(560px, 85vw);
+  height: min(560px, 85vw);
+  object-fit: contain;
+  opacity: 0.085;
+  filter: grayscale(35%) contrast(1.05);
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(
+    circle at center,
+    rgba(0, 0, 0, 0.95) 20%,
+    rgba(0, 0, 0, 0.35) 55%,
+    transparent 78%
+  );
+  mask-image: radial-gradient(
+    circle at center,
+    rgba(0, 0, 0, 0.95) 20%,
+    rgba(0, 0, 0, 0.35) 55%,
+    transparent 78%
+  );
+  transform: translateY(-28px);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(2.4rem, 5.2vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--color-text-primary);
+}
+
+.hero-subtitle {
+  margin: 0;
+  max-width: 540px;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.hero-actions {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.hero-sublink {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border-strong);
+  padding-bottom: 1px;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.hero-sublink:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-accent-hover);
+}
+
+/* Floating workspace preview cards (Evernote layout rhythm) */
+.hero-preview {
+  position: relative;
+  z-index: 1;
+  max-width: 1040px;
+  margin: 56px auto 0;
+  padding: 20px 20px 0;
+}
+
+.preview-window {
+  position: relative;
+  z-index: 1;
+  max-width: 600px;
+  margin: 0 auto;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background-color: var(--color-bg-deep);
+  border: 1px solid var(--color-border-default);
+  border-bottom: none;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.preview-window__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.preview-window__crumb {
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+}
+
+.preview-window__body {
+  padding: 28px 26px 34px;
+  display: grid;
+  grid-template-columns: 1fr 128px;
+  gap: 24px;
+  align-items: center;
+}
+
+.preview-window__eyebrow {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-accent-hover);
+  font-weight: 600;
+}
+
+.preview-window__text h3 {
+  margin: 6px 0 10px;
+  font-size: 1.3rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.preview-window__text p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+}
+
+.preview-window__thumb {
+  width: 128px;
+  height: 128px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-accent-border);
+  background-color: var(--color-bg-base);
+}
+
+.preview-window__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+  filter: brightness(0.9) saturate(0.85);
+}
+
+.preview-float {
+  position: absolute;
+  z-index: 2;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preview-float--left {
+  left: 0;
+  bottom: 28px;
+  width: 176px;
+}
+
+.preview-float--right {
+  right: 0;
+  top: 44px;
+  width: 184px;
+}
+
+.preview-float__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+}
+
+.preview-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.preview-list__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--color-text-primary);
+}
+
+.preview-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.preview-dot--danger {
+  background-color: var(--color-danger);
+}
+
+.preview-dot--warning {
+  background-color: var(--color-warning);
+}
+
+.preview-dot--accent {
+  background-color: var(--color-accent-hover);
+}
+
+.preview-dot--success {
+  background-color: var(--color-success);
+}
+
+.preview-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+}
+
+.preview-status svg {
+  color: var(--color-success);
+  flex-shrink: 0;
+}
+
+/* Pillars grid below hero */
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.pillar-card {
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.pillar-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+  font-weight: 650;
+  color: var(--color-text-primary);
+}
+
+.pillar-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 1080px) {
+  .preview-float {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .pillars {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .home {
+    padding: 16px 16px 48px;
+  }
+
+  .hero-frame {
+    padding: 48px 20px 0;
+  }
+
+  .preview-window__body {
+    grid-template-columns: 1fr;
+    padding: 22px 18px 28px;
+  }
+
+  .preview-window__thumb {
+    width: 88px;
+    height: 88px;
+  }
+}

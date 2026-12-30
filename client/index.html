@@ -1,0 +1,67 @@
+<!--
+------------------------------------------------------------------------------------------------------------------
+     _   __      ____           _____            __                          | Copyright (c) 2026
+    / | / /___ _/ __ )____     / ___/__  _______/ /____  ____ ___  _____     | NaBo Systems
+   /  |/ / __ `/ __  / __ \    \__ \/ / / / ___/ __/ _ \/ __ `__ \/ ___/     | Licensed under the MIT License
+  / /|  / /_/ / /_/ / /_/ /   ___/ / /_/ (__  ) /_/  __/ / / / / (__  )      |-----------------------------------
+ /_/ |_/\__,_/_____/\____/   /____/\__, /____/\__/\___/_/ /_/ /_/____/       | See LICENSE file in the project
+                                  /____/                                     | root for full license
+                                                                             | NaBo Systems
+ -----------------------------------------------------------------------------------------------------------------
+
+ File: client/index.html
+ Author: Nareg-Niko Boyagian
+ Date: 2026-12-30
+ Description: Vite HTML entry point with SEO, Open Graph, Twitter Card, and canonical metadata
+
+ Last Edited By: Nareg-Niko Boyagian
+ Last Edited Date: 2026-12-30
+
+ Copyright NaBo Systems
+
+ -----------------------------------------------------------------------------------------------------------------
+-->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#282c34" />
+    <meta name="author" content="NaBo Systems — Nareg-Niko Boyagian" />
+    <meta name="robots" content="index, follow" />
+    <meta
+      name="description"
+      content="In-session MRI brain tumor classification and contour highlighting. Pure input-to-output workflow with no database or persistent storage."
+    />
+    <link rel="canonical" href="https://bt-classifyer.vercel.app/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BT Classifyer" />
+    <meta property="og:title" content="BT Classifyer — NaBo Systems" />
+    <meta
+      property="og:description"
+      content="Upload brain MRI scans, run multi-class tumor classification, and inspect highlighted contours in one clean workspace — with zero storage."
+    />
+    <meta property="og:image" content="/logo512.png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="BT Classifyer — NaBo Systems" />
+    <meta
+      name="twitter:description"
+      content="In-session MRI brain tumor classification and contour highlighting with no database or persistent storage."
+    />
+    <meta name="twitter:image" content="/logo512.png" />
+
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/logo192.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>BT Classifyer — NaBo Systems</title>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/index.jsx"></script>
+  </body>
+</html>

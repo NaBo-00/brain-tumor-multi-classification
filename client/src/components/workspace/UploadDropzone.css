@@ -1,0 +1,109 @@
+/*
+------------------------------------------------------------------------------------------------------------------
+     _   __      ____           _____            __                          | Copyright (c) 2026
+    / | / /___ _/ __ )____     / ___/__  _______/ /____  ____ ___  _____     | NaBo Systems
+   /  |/ / __ `/ __  / __ \    \__ \/ / / / ___/ __/ _ \/ __ `__ \/ ___/     | Licensed under the MIT License
+  / /|  / /_/ / /_/ / /_/ /   ___/ / /_/ (__  ) /_/  __/ / / / / (__  )      |-----------------------------------
+ /_/ |_/\__,_/_____/\____/   /____/\__, /____/\__/\___/_/ /_/ /_/____/       | See LICENSE file in the project
+                                  /____/                                     | root for full license
+                                                                             | NaBo Systems
+ -----------------------------------------------------------------------------------------------------------------
+
+ File: client/src/components/workspace/UploadDropzone.css
+ Author: Nareg-Niko Boyagian
+ Date: 2026-12-30
+ Description: Styling for the MRI drag-and-drop upload zone
+
+ Last Edited By: Nareg-Niko Boyagian
+ Last Edited Date: 2026-12-30
+
+ Copyright NaBo Systems
+
+ -----------------------------------------------------------------------------------------------------------------
+*/
+
+.dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 40px 24px;
+  border-radius: var(--radius-lg);
+  border: 1.5px dashed var(--color-accent-border);
+  background-color: rgba(89, 131, 146, 0.06);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition-fast),
+    background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.dropzone:hover:not(.dropzone--disabled),
+.dropzone--active {
+  border-color: var(--color-accent-hover);
+  background-color: rgba(89, 131, 146, 0.14);
+}
+
+.dropzone--compact {
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 14px 16px;
+  gap: 12px;
+}
+
+.dropzone--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dropzone__input {
+  display: none;
+}
+
+.dropzone__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent-hover);
+  font-size: 1.45rem;
+  flex-shrink: 0;
+}
+
+.dropzone--compact .dropzone__icon {
+  width: 36px;
+  height: 36px;
+  font-size: 1.15rem;
+}
+
+.dropzone__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dropzone__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.dropzone--compact .dropzone__title {
+  font-size: 0.88rem;
+}
+
+.dropzone__hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.dropzone--compact .dropzone__hint {
+  font-size: 0.74rem;
+}

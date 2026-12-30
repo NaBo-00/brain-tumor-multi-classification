@@ -1,0 +1,264 @@
+/*
+------------------------------------------------------------------------------------------------------------------
+     _   __      ____           _____            __                          | Copyright (c) 2026
+    / | / /___ _/ __ )____     / ___/__  _______/ /____  ____ ___  _____     | NaBo Systems
+   /  |/ / __ `/ __  / __ \    \__ \/ / / / ___/ __/ _ \/ __ `__ \/ ___/     | Licensed under the MIT License
+  / /|  / /_/ / /_/ / /_/ /   ___/ / /_/ (__  ) /_/  __/ / / / / (__  )      |-----------------------------------
+ /_/ |_/\__,_/_____/\____/   /____/\__, /____/\__/\___/_/ /_/ /_/____/       | See LICENSE file in the project
+                                  /____/                                     | root for full license
+                                                                             | NaBo Systems
+ -----------------------------------------------------------------------------------------------------------------
+
+ File: client/src/components/workspace/ScanQueuePanel.css
+ Author: Nareg-Niko Boyagian
+ Date: 2026-12-30
+ Description: Styling for the workspace scan queue sidebar and session quota bar
+
+ Last Edited By: Nareg-Niko Boyagian
+ Last Edited Date: 2026-12-30
+
+ Copyright NaBo Systems
+
+ -----------------------------------------------------------------------------------------------------------------
+*/
+
+.queue-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-subtle);
+  box-shadow: var(--shadow-sm);
+  min-height: 520px;
+}
+
+.queue-panel__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.queue-panel__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.queue-panel__meta {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.queue-quota {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.queue-quota__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--color-text-muted);
+}
+
+.queue-quota__value {
+  font-family: var(--font-mono);
+  color: var(--color-text-secondary);
+}
+
+.queue-quota__track {
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bg-deep);
+  overflow: hidden;
+}
+
+.queue-quota__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent-hover);
+  transition: width var(--transition-base);
+}
+
+.queue-model {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.queue-model__label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.queue-model__select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-default);
+  background-color: var(--color-bg-deep);
+  color: var(--color-text-primary);
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.queue-model__select:hover:not(:disabled) {
+  border-color: var(--color-accent-border);
+}
+
+.queue-model__note {
+  margin: -10px 0 0;
+  font-size: 0.73rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.queue-panel__kbd-hint {
+  margin: 0;
+  font-size: 0.73rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.queue-panel__clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.queue-panel__clear:hover:not(:disabled) {
+  color: var(--color-danger);
+  background-color: var(--color-danger-soft);
+}
+
+.queue-panel__list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 360px;
+  padding-right: 4px;
+}
+
+.queue-panel__empty {
+  margin: 18px 0;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+}
+
+.queue-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  background-color: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.queue-item:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: var(--color-border-default);
+}
+
+.queue-item--selected {
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-accent-border);
+}
+
+.queue-item__thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background-color: var(--color-bg-deep);
+  flex-shrink: 0;
+}
+
+.queue-item__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.queue-item__name {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.queue-item__sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.74rem;
+  color: var(--color-text-muted);
+}
+
+.queue-item__remove {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.queue-item__remove:hover:not(:disabled) {
+  color: var(--color-danger);
+  background-color: var(--color-danger-soft);
+}
+
+.queue-panel__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.queue-panel__export-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.queue-panel__primary-btn,
+.queue-panel__export-btn {
+  width: 100%;
+}
