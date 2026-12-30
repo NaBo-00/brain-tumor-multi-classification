@@ -37,10 +37,14 @@ export async function checkBackendHealth(signal) {
       method: 'GET',
       signal,
     });
-    if (!response.ok) {
+    const contentType = response.headers.get('content-type') || '';
+    if (!response.ok || !contentType.includes('application/json')) {
       return { online: false, status: response.status, availableModels: [] };
     }
-    const data = await response.json().catch(() => ({}));
+    const data = await response.json().catch(() => null);
+    if (!data || data.status !== 'ok') {
+      return { online: false, status: response.status, availableModels: [] };
+    }
     return {
       online: true,
       status: response.status,
