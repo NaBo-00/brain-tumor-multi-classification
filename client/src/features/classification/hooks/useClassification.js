@@ -30,7 +30,7 @@ import {
   validateImageFiles,
 } from '../utils/fileValidation';
 
-const SESSION_STORAGE_KEY = 'nabo.bt-classifyer.session.v1';
+const SESSION_STORAGE_KEY = 'nabo.bt-classifier.session.v1';
 
 const DEFAULT_MODELS = ['bt-model1.h5', 'bt-model2.h5', 'bt-model3.h5'];
 
@@ -303,7 +303,7 @@ export function useClassification() {
     if (completed.length === 0) return;
 
     const payload = {
-      generator: 'NaBo Systems — BT Classifyer',
+      generator: 'NaBo Systems — BT Classifier',
       exportedAt: new Date().toISOString(),
       storageMode: 'tab-session-only',
       model: selectedModel,
@@ -320,7 +320,7 @@ export function useClassification() {
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json',
     });
-    triggerDownload(blob, 'bt-classifyer-report.json');
+    triggerDownload(blob, 'bt-classifier-report.json');
   }, [scans, selectedModel]);
 
   const exportSessionCsv = useCallback(() => {
@@ -356,7 +356,7 @@ export function useClassification() {
 
     const csv = [header.join(','), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    triggerDownload(blob, 'bt-classifyer-report.csv');
+    triggerDownload(blob, 'bt-classifier-report.csv');
   }, [scans, selectedModel]);
 
   const selectAdjacentScan = useCallback(

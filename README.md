@@ -1,10 +1,10 @@
 <div align="center">
   <kbd>
-    <img src="./img/readme_img/logo512.png" alt="BT Classifyer Logo" width="160" height="160">
+    <img src="./img/readme_img/logo512.png" alt="BT Classifier Logo" width="160" height="160">
   </kbd>
 </div>
 <div align="center">
-  <h1>BT Classifyer — Brain Tumor Multi-Classification</h1>
+  <h1>BT Classifier — Brain Tumor Multi-Classification</h1>
   <p>Pure input-to-output MRI brain tumor classification and contour highlighting — built with React, Vite, Flask, TensorFlow/Keras, and OpenCV.</p>
 </div>
 
@@ -28,7 +28,7 @@
 
 ## Introduction
 
-**BT Classifyer** is a clean, session-only web application for multi-class classification of brain MRI scans (`Glioma Tumor`, `Meningioma Tumor`, `Pituitary Tumor`, `No Tumor`). In addition to class predictions and probability distributions, the backend highlights high-intensity tumor contours using OpenCV.
+**BT Classifier** is a clean, session-only web application for multi-class classification of brain MRI scans (`Glioma Tumor`, `Meningioma Tumor`, `Pituitary Tumor`, `No Tumor`). In addition to class predictions and probability distributions, the backend highlights high-intensity tumor contours using OpenCV.
 
 The application intentionally has **no database, no user accounts, and no server-side persistence**. Uploaded scans and results stay strictly inside the active browser tab via `sessionStorage` (up to **5 MB** total per session) so they survive accidental page reloads and are cleared automatically when the tab is closed or reset.
 
@@ -136,7 +136,7 @@ For separate frontend deployment (e.g. Vercel), set `VITE_API_URL` to your hoste
 ## Architecture
 
 <div align="center">
-  <img src="./img/readme_img/bt_architecture.png" alt="BT Classifyer Architecture" width="380" height="260">
+  <img src="./img/readme_img/bt_architecture.png" alt="BT Classifier Architecture" width="380" height="260">
 </div>
 
 ## Testing

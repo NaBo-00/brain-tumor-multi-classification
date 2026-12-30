@@ -25,7 +25,7 @@ import packageInfo from '../../package.json';
 const parsedYear = new Date().getFullYear();
 
 export const APP_CONFIG = {
-  name: 'BT Classifyer',
+  name: 'BT Classifier',
   brand: 'NaBo Systems',
   // Version is read directly from client/package.json (single place to update)
   version: packageInfo.version || '1.0.0',
